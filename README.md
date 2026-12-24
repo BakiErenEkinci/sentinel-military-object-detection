@@ -1,4 +1,5 @@
 # SENTINEL — Military Object Detection (YOLO11m)
+<img width="1611" height="803" alt="image" src="https://github.com/user-attachments/assets/cbbb6a5a-6dc2-4d59-a511-0651b69c1d35" />
 
 Custom-trained **YOLO11m** (`C3k2` + `C2PSA`) object detection system for identifying **12 military and civilian asset classes** across aerial, satellite, and ground reconnaissance imagery. Includes the **SENTINEL** FastAPI Tactical Web Console, a Streamlit interactive app, a leak-free stratified dataset preparation pipeline, portable CLI scripts, and a 19-test `pytest` verification suite.
 
