@@ -92,7 +92,6 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser (or double-c
 streamlit run scripts/app.py
 ```
 
-Open [http://127.0.0.1:8501](http://127.0.0.1:8501).
 
 ## CLI Usage
 
