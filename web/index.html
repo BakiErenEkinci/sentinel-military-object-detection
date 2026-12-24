@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENTINEL // Taktik Hava &amp; Uydu Hedef Tespit Konsolu</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230B1014'/%3E%3Cg fill='none' stroke='%23D4A853' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='7.5'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Cpath d='M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Command Header -->
+    <header class="command-header">
+      <div class="brand-cluster">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-name">SENTINEL</h1>
+            <span class="brand-tag">EO/IR KEŞİF</span>
+          </div>
+          <p class="brand-subtitle">Taktik Hava &amp; Uydu Hedef Tespit Konsolu</p>
+        </div>
+      </div>
+
+      <nav class="view-tabs" role="tablist" aria-label="Konsol Görünümleri">
+        <button
+          id="tabBtnRecon"
+          class="view-tab is-active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelRecon"
+          data-tab="recon"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Canlı Keşif &amp; Tespit Konsolu</span>
+        </button>
+
+        <button
+          id="tabBtnTelemetry"
+          class="view-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelTelemetry"
+          data-tab="telemetry"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18" />
+            <path d="M7 15l4-4 4 3 5-6" />
+          </svg>
+          <span>Model Performans &amp; Eğitim Telemetrisi</span>
+        </button>
+      </nav>
+
+      <div class="header-telemetry">
+        <div id="hardwarePill" class="telemetry-pill" title="Aktif Çıkarım Donanımı">
+          <span id="hardwareDot" class="status-dot"></span>
+          <span id="hardwareLabel" class="mono-text">Sistem Doğrulanıyor...</span>
+        </div>
+
+        <label class="model-select-wrap" for="modelSelect">
+          <span class="sr-only">Model Ağırlığı Seçimi</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+          <select id="modelSelect" class="model-select" aria-label="Model Ağırlığı">
+            <option value="best.pt">best.pt</option>
+          </select>
+        </label>
+
+        <div class="latency-readout" title="Son Çıkarım Gecikmesi">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span id="latencyValue" class="mono-text">-- ms</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status / Error Toast Banner -->
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </svg>
+      <span id="statusBannerText"></span>
+    </div>
+
+    <main class="main-workspace">
+      <!-- TAB 1: LIVE RECON & DETECTION CONSOLE -->
+      <section id="panelRecon" class="tab-panel is-active" role="tabpanel" aria-labelledby="tabBtnRecon">
+        <!-- Sample Recon Strip + Drag & Drop Upload -->
+        <section class="recon-strip-card" aria-label="Keşif Görüntü Kaynakları">
+          <div class="recon-strip-header">
+            <div class="strip-title-group">
+              <span class="section-kicker">KEŞİF AKIŞI</span>
+              <h2 class="section-heading">Örnek Saha Kareleri &amp; Görüntü Yükleme</h2>
+            </div>
+            <div class="strip-meta">
+              <span id="sampleCountBadge" class="mono-badge">0 Kayıt</span>
+            </div>
+          </div>
+
+          <div class="recon-strip-body">
+            <div id="dropZone" class="upload-dropzone" tabindex="0" role="button" aria-label="Görüntü yükle (JPG, PNG, WEBP, BMP, JFIF)">
+              <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/bmp,.jfif" hidden />
+              <div class="upload-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <div class="upload-copy">
+                <span class="upload-title">Görüntü Yükle</span>
+                <span class="upload-hint">Sürükle-bırak veya JPG/PNG/WEBP seç</span>
+              </div>
+            </div>
+
+            <div id="sampleStrip" class="sample-strip" role="list" aria-label="Doğrulanmış Saha Örnekleri">
+              <div class="sample-skeleton">Saha görüntüleri yükleniyor...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Asymmetric Recon Grid: 8fr Tactical Viewport + 4fr Intelligence Dossier -->
+        <div class="recon-asymmetric-grid">
+          <!-- Left 8fr: Tactical Viewport & Controls -->
+          <div class="viewport-column">
+            <section class="tactical-viewport-card" aria-label="Taktik Hedef İzleme Alanı">
+              <div class="viewport-toolbar">
+                <div class="mode-switcher" role="group" aria-label="Görünüm Modu">
+                  <button type="button" class="mode-btn is-active" data-mode="hud">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+                      <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+                      <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
+                      <path d="M8 20H6a2 2 0 0 1-2-2v-2" />
+                      <rect x="8" y="8" width="8" height="8" />
+                    </svg>
+                    <span>Vektör HUD Katmanı</span>
+                  </button>
+                  <button type="button" class="mode-btn" data-mode="annotated">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="M21 15l-5-5L5 21" />
+                    </svg>
+                    <span>YOLOv8 İşlenmiş Çıktı</span>
+                  </button>
+                  <button type="button" class="mode-btn" data-mode="raw">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Ham Görüntü</span>
+                  </button>
+                </div>
+
+                <div class="viewport-meta">
+                  <span id="activeSourceLabel" class="mono-text muted-text">Kaynak bekleniyor</span>
+                  <span id="activeResolutionLabel" class="mono-badge">-- × --</span>
+                </div>
+              </div>
+
+              <div id="viewportStage" class="viewport-stage">
+                <div id="viewportLoading" class="viewport-loading" hidden>
+                  <div class="radar-spinner" aria-hidden="true"></div>
+                  <span class="mono-text">EO/IR HEDEF ÇIKARIMI ÇALIŞIYOR...</span>
+                </div>
+
+                <div id="viewportEmpty" class="viewport-empty">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <p>Analiz için yukarıdan bir keşif karesi seçin veya görüntü yükleyin.</p>
+                </div>
+
+                <div id="canvasFrame" class="canvas-frame" hidden>
+                  <img id="viewportImage" class="viewport-image" alt="Taktik keşif görüntüsü" />
+                  <canvas id="hudCanvas" class="hud-canvas" aria-label="Etkileşimli hedef tespit katmanı"></canvas>
+                </div>
+              </div>
+
+              <!-- Parameter & Export Control Bar -->
+              <div class="control-bar">
+                <div class="param-controls">
+                  <div class="param-field">
+                    <div class="param-label-row">
+                      <label for="confSlider">Güven Eşiği (Conf)</label>
+                      <span id="confValue" class="mono-text accent-amber">0.25</span>
+                    </div>
+                    <input id="confSlider" type="range" min="0.05" max="0.95" step="0.05" value="0.25" />
+                  </div>
+
+                  <div class="param-field">
+                    <div class="param-label-row">
+                      <label for="iouSlider">IoU NMS Eşiği</label>
+                      <span id="iouValue" class="mono-text accent-amber">0.45</span>
+                    </div>
+                    <input id="iouSlider" type="range" min="0.10" max="0.90" step="0.05" value="0.45" />
+                  </div>
+
+                  <div class="param-field param-field-compact">
+                    <label for="imgszSelect">Çözünürlük</label>
+                    <select id="imgszSelect" class="compact-select">
+                      <option value="640" selected>640 px</option>
+                      <option value="960">960 px</option>
+                      <option value="1280">1280 px</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="action-buttons">
+                  <button id="reanalyzeBtn" type="button" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="23 4 23 10 17 10" />
+                      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                    </svg>
+                    <span>Yeniden Analiz Et</span>
+                  </button>
+
+                  <button id="downloadImgBtn" type="button" class="btn btn-secondary" disabled>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>İşlenmiş Görseli İndir (JPG)</span>
+                  </button>
+
+                  <button id="downloadJsonBtn" type="button" class="btn btn-secondary" disabled>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="8" y1="13" x2="16" y2="13" />
+                      <line x1="8" y1="17" x2="13" y2="17" />
+                    </svg>
+                    <span>Taktik Rapor İndir (JSON)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dynamic Class Filter Chips -->
+              <div class="class-filter-bar" aria-label="Hedef Sınıfı Filtreleri">
+                <span class="filter-label">Sınıf Filtresi:</span>
+                <div id="classFilterChips" class="chip-list">
+                  <button type="button" class="filter-chip is-active" data-class-id="all">Tümü</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right 4fr: Intelligence Dossier -->
+          <aside class="dossier-column" aria-label="İstihbarat Dosyası">
+            <div class="dossier-card">
+              <div class="dossier-header">
+                <div>
+                  <span class="section-kicker">HEDEF ÖZETİ</span>
+                  <h2 class="section-heading">İstihbarat Dosyası</h2>
+                </div>
+                <span id="totalDetectionsBadge" class="mono-badge badge-amber">0 Hedef</span>
+              </div>
+
+              <!-- 4 Tactical Threat Group Summary Tiles -->
+              <div class="threat-grid" role="group" aria-label="Tehdit Grubu Özeti">
+                <button type="button" class="threat-tile threat-crimson" data-threat="heavy_armor_artillery">
+                  <div class="threat-tile-top">
+                    <span class="threat-dot dot-crimson"></span>
+                    <span class="threat-label">Ağır Zırhlı &amp; Topçu</span>
+                  </div>
+                  <div id="threatHeavyCount" class="threat-count mono-text">0</div>
+                </button>
+
+                <button type="button" class="threat-tile threat-crimson" data-threat="air_naval">
+                  <div class="threat-tile-top">
+                    <span class="threat-dot dot-crimson"></span>
+                    <span class="threat-label">Hava &amp; Deniz</span>
+                  </div>
+                  <div id="threatAirNavalCount" class="threat-count mono-text">0</div>
+                </button>
+
+                <button type="button" class="threat-tile threat-cyan" data-threat="personnel_weapons">
+                  <div class="threat-tile-top">
+                    <span class="threat-dot dot-cyan"></span>
+                    <span class="threat-label">Personel &amp; Mevzi</span>
+                  </div>
+                  <div id="threatPersonnelCount" class="threat-count mono-text">0</div>
+                </button>
+
+                <button type="button" class="threat-tile threat-neutral" data-threat="civilian">
+                  <div class="threat-tile-top">
+                    <span class="threat-dot dot-neutral"></span>
+                    <span class="threat-label">Sivil Unsur</span>
+                  </div>
+                  <div id="threatCivilianCount" class="threat-count mono-text">0</div>
+                </button>
+              </div>
+
+              <!-- Scrollable Detected Targets Table/Cards -->
+              <div class="targets-header">
+                <span class="targets-title">Tespit Edilen Hedefler</span>
+                <span id="filteredTargetsMeta" class="mono-text muted-text">0 kayıt</span>
+              </div>
+
+              <div id="targetList" class="target-list" role="list">
+                <div class="target-empty-state">Tespit verisi bekleniyor...</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: MODEL PERFORMANCE & TRAINING TELEMETRY -->
+      <section id="panelTelemetry" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnTelemetry" hidden>
+        <!-- KPI Summary Strip -->
+        <section class="telemetry-kpi-grid" aria-label="Model Başarım Özeti">
+          <article class="kpi-card kpi-card-primary">
+            <div class="kpi-head">
+              <span class="kpi-label">En İyi mAP@50</span>
+              <span id="kpiBestEpochBadge" class="mono-badge badge-amber">Epoch --</span>
+            </div>
+            <div id="kpiBestMap50" class="kpi-value mono-text">--</div>
+            <p class="kpi-sub">IoU 0.50 eşiğinde ortalama hassasiyet</p>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">mAP@50-95</span>
+            </div>
+            <div id="kpiBestMap5095" class="kpi-value mono-text">--</div>
+            <p class="kpi-sub">COCO çoklu IoU (0.50–0.95) skoru</p>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Kesinlik (Precision)</span>
+            </div>
+            <div id="kpiPrecision" class="kpi-value mono-text">--</div>
+            <p class="kpi-sub">Pozitif tahmin doğruluk oranı</p>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Duyarlılık (Recall)</span>
+            </div>
+            <div id="kpiRecall" class="kpi-value mono-text">--</div>
+            <p class="kpi-sub">Gerçek hedefleri yakalama oranı</p>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Toplam Epoch</span>
+            </div>
+            <div id="kpiTotalEpochs" class="kpi-value mono-text">--</div>
+            <p class="kpi-sub">Tamamlanan eğitim döngüsü</p>
+          </article>
+        </section>
+
+        <!-- Custom Interactive SVG Multi-Series Chart -->
+        <section class="chart-card" aria-label="100 Epoch Eğitim Telemetrisi">
+          <div class="chart-header">
+            <div>
+              <span class="section-kicker">EĞİTİM TELEMETRİSİ</span>
+              <h2 class="section-heading">Epoch Bazlı Doğrulama Metrikleri &amp; Kayıp Eğrileri</h2>
+            </div>
+
+            <div id="chartSeriesToggles" class="series-toggles" role="group" aria-label="Grafik Serileri">
+              <button type="button" class="series-toggle is-active" data-series="map50">
+                <span class="series-swatch swatch-amber"></span>
+                <span>mAP@50</span>
+              </button>
+              <button type="button" class="series-toggle is-active" data-series="map50_95">
+                <span class="series-swatch swatch-phosphor"></span>
+                <span>mAP@50-95</span>
+              </button>
+              <button type="button" class="series-toggle is-active" data-series="precision">
+                <span class="series-swatch swatch-cyan"></span>
+                <span>Kesinlik</span>
+              </button>
+              <button type="button" class="series-toggle is-active" data-series="recall">
+                <span class="series-swatch swatch-bone"></span>
+                <span>Duyarlılık</span>
+              </button>
+              <button type="button" class="series-toggle is-active" data-series="train_box_loss">
+                <span class="series-swatch swatch-crimson"></span>
+                <span>Eğitim Box Loss</span>
+              </button>
+              <button type="button" class="series-toggle is-active" data-series="val_box_loss">
+                <span class="series-swatch swatch-orange"></span>
+                <span>Doğrulama Box Loss</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="chartStage" class="chart-stage">
+            <svg id="telemetrySvg" class="telemetry-svg" viewBox="0 0 960 360" preserveAspectRatio="none" role="img" aria-label="Eğitim ve doğrulama metrik grafiği"></svg>
+            <div id="chartTooltip" class="chart-tooltip" hidden></div>
+          </div>
+        </section>
+
+        <!-- Evaluation Artifacts Gallery -->
+        <section class="gallery-card" aria-label="Değerlendirme Matrisleri ve Eğriler">
+          <div class="gallery-header">
+            <div>
+              <span class="section-kicker">DOĞRULAMA ÇIKTILARI</span>
+              <h2 class="section-heading">Değerlendirme Grafikleri &amp; Karmaşıklık Matrisleri</h2>
+            </div>
+            <span id="graphCountBadge" class="mono-badge">0 Görsel</span>
+          </div>
+
+          <div id="graphsGallery" class="graphs-gallery">
+            <div class="target-empty-state">Değerlendirme grafikleri yükleniyor...</div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal for Evaluation Artifacts -->
+  <div id="lightboxModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox="true"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-header">
+        <div>
+          <span class="section-kicker">DOĞRULAMA ARTIFACTI</span>
+          <h3 id="lightboxTitle" class="lightbox-title">Görsel İnceleme</h3>
+        </div>
+        <button id="lightboxCloseBtn" type="button" class="lightbox-close" aria-label="Modalı Kapat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-image-wrap">
+        <img id="lightboxImage" src="" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+ultralytics>=8.0.0
+fastapi>=0.100.0
+uvicorn>=0.23.0
+python-multipart>=0.0.9
+streamlit>=1.20.0
+opencv-python
+Pillow
+PyYAML
+pytest
+httpx

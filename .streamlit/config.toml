@@ -1,0 +1,14 @@
+[server]
+fileWatcherType = "none"
+maxUploadSize = 50
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#D4A853"
+backgroundColor = "#0B1014"
+secondaryBackgroundColor = "#121920"
+textColor = "#EDEBE6"

@@ -1,0 +1,49 @@
+{
+  "run_name": "military_yolo11m_v2",
+  "trained_on": "Google Colab L4",
+  "baseline_val_map50": 0.6906,
+  "val": {
+    "weights": "best.pt",
+    "split": "val",
+    "precision": 0.76205,
+    "recall": 0.73048,
+    "mAP50": 0.7483,
+    "mAP50_95": 0.53915,
+    "per_class_ap50": {
+      "camouflage_soldier": 0.93002,
+      "weapon": 0.86607,
+      "military_tank": 0.91488,
+      "military_truck": 0.85825,
+      "military_vehicle": 0.62737,
+      "civilian": 0.38944,
+      "soldier": 0.72834,
+      "civilian_vehicle": 0.84866,
+      "military_artillery": 0.70568,
+      "trench": 0.28713,
+      "military_aircraft": 0.92029,
+      "military_warship": 0.90354
+    }
+  },
+  "test": {
+    "weights": "best.pt",
+    "split": "test",
+    "precision": 0.78924,
+    "recall": 0.61948,
+    "mAP50": 0.67154,
+    "mAP50_95": 0.49247,
+    "per_class_ap50": {
+      "camouflage_soldier": 0.93478,
+      "weapon": 0.85676,
+      "military_tank": 0.92099,
+      "military_truck": 0.79656,
+      "military_vehicle": 0.71122,
+      "civilian": 0.0198,
+      "soldier": 0.6699,
+      "civilian_vehicle": 0.77589,
+      "military_artillery": 0.56536,
+      "trench": 0.07214,
+      "military_aircraft": 0.93994,
+      "military_warship": 0.79511
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.pytest_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Logs and temp files
+*.log
+*.tmp
+*.temp
+
+# Environment variables and virtual envs
+.env
+.venv/
+env/
+venv/
+
+# Dataset splits & caches (generated locally via scripts/prepare_dataset.py)
+data/prepared_dataset/
+data/prepared_dataset_640/
+data/data_640.yaml
+*.cache
+
+# Model weights (keep trained YOLO11m best.pt tracked)
+*.pt
+!models/best.pt
+models/yolo11m_stage2_ep7_backup/
+
+# Generated results and training runs
+results/predictions/pred_*
+results/runs/
+runs/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/

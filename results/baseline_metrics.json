@@ -1,0 +1,22 @@
+{
+  "weights": "best.pt",
+  "split": "val",
+  "precision": 0.71446,
+  "recall": 0.65772,
+  "mAP50": 0.6906,
+  "mAP50_95": 0.52292,
+  "per_class_ap50": {
+    "camouflage_soldier": 0.91859,
+    "weapon": 0.80878,
+    "military_tank": 0.91923,
+    "military_truck": 0.8076,
+    "military_vehicle": 0.66506,
+    "civilian": 0.31868,
+    "soldier": 0.71216,
+    "civilian_vehicle": 0.74266,
+    "military_artillery": 0.60348,
+    "trench": 0.0,
+    "military_aircraft": 0.92618,
+    "military_warship": 0.86474
+  }
+}
